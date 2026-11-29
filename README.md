@@ -11,7 +11,7 @@ AI-powered compressor monitoring, anomaly detection, and failure-risk analysis o
   <img src="https://img.shields.io/badge/Docker-Containers-2496ED?logo=docker&logoColor=white" alt="Docker">
 </p>
 
-**Project status:** 🚧 In development. See the [roadmap](#-development-roadmap) for what is done and what is planned.
+
 
 ---
 
