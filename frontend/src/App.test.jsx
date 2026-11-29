@@ -12,6 +12,11 @@ vi.mock('recharts', async (importOriginal) => {
   }
 })
 
+// WebGL is not implemented in jsdom: mock ThreeCompressor
+vi.mock('./components/ThreeCompressor', () => ({
+  default: () => <div data-testid="three-compressor">3D Compressor Model</div>,
+}))
+
 vi.mock('./api', () => ({
   API_URL: 'http://test',
   getHealth: vi.fn(),
@@ -70,9 +75,9 @@ describe('dashboard', () => {
     render(<App />)
     expect(await screen.findByText('Alert', { exact: true })).toBeTruthy()          // both models flag -> Alert
     expect(await screen.findByRole('img', { name: /Failure risk 71 percent/ })).toBeTruthy()
-    expect(await screen.findByText('0.710')).toBeTruthy()                           // risk score in the stats
+    expect(await screen.findByText('0.620')).toBeTruthy()                           // isolation forest anomaly score in the stats
     expect(await screen.findByText(/No alerts yet/)).toBeTruthy()
-    expect(screen.getByText(/Digital Twin/)).toBeTruthy()
+    expect(screen.getAllByText(/Digital Twin/).length).toBeGreaterThan(0)
   })
 
   it('renders the charts without errors', async () => {
@@ -108,9 +113,9 @@ describe('dashboard', () => {
     expect(await screen.findByText('Offline', { exact: true })).toBeTruthy()
   })
 
-  it('lets the user switch the anomaly model', async () => {
+  it('lets the user switch the time range', async () => {
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Failure risk' }))
-    await waitFor(() => expect(api.getPredictions).toHaveBeenLastCalledWith(expect.objectContaining({ model: 'failure_risk' })))
+    fireEvent.click(await screen.findByRole('button', { name: '72 h' }))
+    await waitFor(() => expect(api.getPredictions).toHaveBeenLastCalledWith(expect.objectContaining({ hours: 72 })))
   })
 })

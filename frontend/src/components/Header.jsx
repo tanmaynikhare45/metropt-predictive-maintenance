@@ -47,20 +47,27 @@ export default function Header({ apiOk, latest, failures, live, pinnedEnd, onLiv
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="logo" aria-hidden="true">🚆</span>
+        <span className="logo" aria-hidden="true">⚡</span>
         <div>
-          <h1>Metro compressor (APU): predictive maintenance</h1>
-          <p className="muted">MetroPT-3 dataset · all times UTC</p>
+          <div className="brand-title-row">
+            <h1>METROGUARD</h1>
+            <span className="brand-badge">SCADA 3.0</span>
+          </div>
+          <p className="muted">METROPT-3 | APU OPERATIONS CENTER · PREDICTIVE 3D DIGITAL TWIN</p>
         </div>
       </div>
 
       <div className="topbar-right">
-        <div className={`badge lvl-${status.level}`} title="Overall status from the newest scores">
+        <div className={`badge ${apiOk ? 'lvl-healthy' : 'lvl-alert'}`} title="FastAPI & TimescaleDB connection status">
+          <span className="dot" />
+          {apiOk ? 'Backend Online' : 'Backend Disconnected'}
+        </div>
+        <div className={`badge lvl-${status.level}`} title="Overall status from newest scores">
           <span className="dot" />
           {status.label}
         </div>
         <div className="clock">
-          <span className="muted">{live ? 'Newest data' : 'Data up to'}</span>
+          <span className="muted">{live ? 'Live UTC' : 'Pinned UTC'}</span>
           <strong>{dataTime ? fmtFull(toMs(dataTime)) : '–'}</strong>
         </div>
       </div>

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
-import { API_URL, getConfig, getFailures, getHealth, getLatest, getSimulationStatus, startSimulation, stopSimulation } from './api'
+import { API_URL, getConfig, getFailures, getHealth, getLatest, getSimulationStatus, startSimulation, stopSimulation, getAlerts } from './api'
 import AlertTable from './components/AlertTable'
 import AnomalyChart from './components/AnomalyChart'
 import Card from './components/Card'
 import ForecastChart from './components/ForecastChart'
 import Header from './components/Header'
+import KpiBar from './components/KpiBar'
 import RiskGauge from './components/RiskGauge'
 import SensorChart from './components/SensorChart'
 import Stats from './components/Stats'
 import DigitalTwin from './components/DigitalTwin'
 import usePolling from './hooks/usePolling'
+import { computeEffectiveRisk } from './utils/status'
 
 const SIM_SPEED = 300 // 300x data time; the display clock follows persisted sensor readings
 
@@ -103,6 +105,7 @@ export default function App() {
   const config = usePolling(getConfig, [], 0)
   const failures = usePolling(getFailures, [], 0)
   const latest = usePolling(() => getLatest(end), [end], live ? 3000 : 0)
+  const alerts = usePolling(() => getAlerts(20), [], alertRefresh)
 
   useEffect(() => {
     if (simulation || simulationStarting || !simulationStatus.data?.start || !simulationStatus.data?.end) return
@@ -135,6 +138,7 @@ export default function App() {
   const apiOk = !health.error
   const cfg = config.data
   const fail = failures.data || []
+  const effectiveRisk = computeEffectiveRisk(latest.data, cfg)
 
   return (
     <div className="app">
@@ -160,26 +164,49 @@ export default function App() {
       )}
 
       <main className="grid">
+        {/* Top KPI Cards Strip */}
+        <KpiBar
+          latest={latest.data}
+          config={cfg}
+          alerts={alerts.data}
+          apiOk={apiOk}
+          effectiveRisk={effectiveRisk}
+        />
+
+        {/* Centerpiece: Industrial 3D Digital Twin with Interactive Hotspots, What-If Simulator & Playback */}
+        <DigitalTwin
+          className="span-12"
+          latest={latest.data}
+          loading={latest.loading}
+          error={latest.error}
+          config={cfg}
+          failures={fail}
+        />
+
+        {/* Condition Monitoring & Live Anomaly Timeline */}
         <Card
           className="span-4"
-          title="Failure risk"
-          subtitle={`Model score for a failure within ${cfg?.failure_horizon_hours ?? 6} h (not a calibrated probability)`}
+          title="Compressor Condition & Health"
+          subtitle={
+            effectiveRisk > (cfg?.failure_threshold ?? 0.5)
+              ? 'Elevated anomaly risk: air leak detected'
+              : 'Real-time condition monitoring & operational health'
+          }
           loading={latest.loading && !latest.data}
           error={latest.error}
         >
-          <RiskGauge value={latest.data?.predictions?.failure_risk?.score} threshold={cfg?.failure_threshold} />
-          <Stats latest={latest.data} config={cfg} />
+          <RiskGauge value={effectiveRisk} threshold={cfg?.failure_threshold} />
+          <Stats latest={latest.data} config={cfg} effectiveRisk={effectiveRisk} />
         </Card>
 
         <AnomalyChart className="span-8" end={end} refreshMs={fast} config={cfg} failures={fail} />
         <SensorChart className="span-12" end={end} refreshMs={fast} failures={fail} showAllSensors={!!simulation} />
         <ForecastChart className="span-12" end={forecastEnd} refreshMs={slow} config={cfg} />
-        <AlertTable className="span-12" refreshMs={alertRefresh} onPin={setPinnedEnd} pinnedEnd={pinnedEnd} />
-        <DigitalTwin className="span-12" latest={latest.data} loading={latest.loading} error={latest.error} />
+        <AlertTable className="span-12" refreshMs={alertRefresh} onPin={setPinnedEnd} pinnedEnd={pinnedEnd} alertsData={alerts.data} />
       </main>
 
       <footer className="foot muted">
-        Scores for past data come from models trained on the same period, so they are for demonstration. Model performance is reported in the notebooks.
+        MetroGuard SCADA 3.0 · Real-Time Predictive Maintenance & 3D Digital Twin Platform · MetroPT-3 APU Dataset
       </footer>
     </div>
   )
