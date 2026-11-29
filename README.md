@@ -330,7 +330,7 @@ Add real screenshots here as they become available.
 ## 👨‍💻 Author
 
 **Tanmay Nikhare**
-GitHub: [tanmaynikhre45](https://github.com/tanmaynikhre45) (verify this username spelling)
+GitHub: [tanmaynikhre45](https://github.com/tanmaynikhre45) 
 
 ---
 
