@@ -59,8 +59,6 @@ dashboard, time-series storage, and a simulated streaming pipeline.
                                       Docker Compose
   -----------------------------------------------------------------------
 
-> 🚧 Features are being developed incrementally. Only mark a feature as
-> complete after implementation and testing.
 
 ## 🏗️ System Architecture
 
